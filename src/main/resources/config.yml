@@ -198,7 +198,7 @@ messages:
   reloaded-tracks: " and tracks.yml"
   reloaded-not-tracks: " (tracks.yml is in use by a race, and will be read after it)"
   update: "{prefix} <#E8EAED>Go Karts <white>{latest}</white> is out <#9AA0A6>(you have {running}).</#9AA0A6> "
-  update-link: "<#FFD23F><underlined>Get it on SpigotMC"
+  update-link: "<#FFD23F><underlined>Update"
 
   # A kart driven outside a race: the line above the hotbar.
   free-speed: "<#E8EAED>{speed}</#E8EAED> <#9AA0A6>km/h</#9AA0A6>"
