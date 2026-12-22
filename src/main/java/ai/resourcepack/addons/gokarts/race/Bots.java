@@ -1,5 +1,6 @@
 package ai.resourcepack.addons.gokarts.race;
 
+import ai.resourcepack.addons.gokarts.config.Messages;
 import ai.resourcepack.engine.api.Vehicle;
 import ai.resourcepack.engine.api.VehicleInput;
 import ai.resourcepack.engine.api.VehicleState;
@@ -69,7 +70,7 @@ final class Bots {
                 if (taken.add(next.toLowerCase(Locale.ROOT))) name = next;
             }
             while (name == null) {
-                String next = "Bot " + spare++;
+                String next = Messages.line("bot-name", "number", spare++);
                 if (taken.add(next.toLowerCase(Locale.ROOT))) name = next;
             }
             Bot bot = new Bot(skins.get(i % skins.size()), 0.85 + rnd.nextDouble() * 0.15, (rnd.nextDouble() - 0.5) * 2.4);
@@ -135,8 +136,7 @@ final class Bots {
         if (b.summons >= 2 && b.summonWait-- <= 0) {
             if (!warnedNoFigure) {
                 warnedNoFigure = true;
-                race.plugin.getLogger().info("Bots are racing with nobody to see in their seats: this server has no "
-                        + "mannequins, which came with Minecraft 1.21.9.");
+                race.plugin.getLogger().info(Messages.console("bots-no-mannequins"));
             }
             return null;
         }

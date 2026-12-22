@@ -120,6 +120,7 @@ public final class GoKartsPlugin extends JavaPlugin {
 
     @Override
     public void onEnable() {
+        messages = new Messages(this);
         if (updates != null) updates.stop();
         updates = UpdateCheck.spigot(this, SPIGOT_RESOURCE)
                 .name("Go Karts")
@@ -129,30 +130,29 @@ public final class GoKartsPlugin extends JavaPlugin {
         ai.resourcepack.common.banner.StartupBanner banner = ai.resourcepack.common.banner.StartupBanner.begin(this)
                 .name("Go Karts")
                 .addonOf("RP Engine")
-                .tagline("Go-kart racing: drift, boost, bananas and rockets.")
+                .tagline(Messages.console("tagline"))
                 .docs("https://resourcepack.ai/docs/rp-engine")
                 .updates(updates);
         Plugin found = getServer().getPluginManager().getPlugin("RPEngine");
         if (!(found instanceof RPEnginePlugin rp)) {
-            getLogger().severe("RP Engine isn't here, and every kart is one of its vehicles. Disabling.");
+            getLogger().severe(Messages.console("engine-missing"));
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
         engine = rp;
         String have = rp.getDescription().getVersion();
         if (!atLeast(have, MIN_ENGINE)) {
-            getLogger().severe("Go Karts needs RP Engine " + MIN_ENGINE + " or newer, and this server has " + have
-                    + ". Update it from https://resourcepack.ai/rp-engine and restart. Disabling.");
+            getLogger().severe(Messages.console("engine-too-old", "needed", MIN_ENGINE, "running", have));
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
         try {
             if (AddonContent.install(this, engine, Content.NS)) {
-                banner.ok("Content", "Installed into RP Engine, which reloaded once");
+                banner.ok("Content", Messages.console("content-installed"));
                 engine.reload();
             }
         } catch (Exception e) {
-            getLogger().severe("Could not install the gokarts content: " + e.getMessage());
+            getLogger().severe(Messages.console("content-not-installed", "error", e.getMessage()));
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
@@ -161,7 +161,6 @@ public final class GoKartsPlugin extends JavaPlugin {
         saveDefaultConfig();
         addNewOptions();
         settings = new Settings(getConfig(), getLogger());
-        messages = new Messages(getConfig());
         getDataFolder().mkdirs();
         tracks = new TrackStore(new File(getDataFolder(), "tracks.yml"), getLogger());
         tracks.load();
@@ -187,8 +186,7 @@ public final class GoKartsPlugin extends JavaPlugin {
             races.tick();
         }, 1L, 1L);
         int n = tracks.all().size();
-        banner.ok("Tracks", n == 0 ? "None yet. /kart track generate main builds one, in a world of its own"
-                : n + (n == 1 ? " track" : " tracks") + ". /kart join, then /kart start");
+        banner.ok("Tracks", n == 0 ? Messages.console("tracks-none") : Messages.console("tracks-ready", "count", n));
         updates.start();
         banner.print();
     }
@@ -229,7 +227,7 @@ public final class GoKartsPlugin extends JavaPlugin {
         for (Track t : tracks.all()) {
             if (!t.ownWorld() || t.worldName() == null || getServer().getWorld(t.worldName()) != null) continue;
             if (TrackBuilder.worldFolder(t.worldName()) == null) {
-                getLogger().warning("Track " + t.id() + " lives in its own world, " + t.worldName() + ", which is gone.");
+                getLogger().warning(Messages.console("track-world-gone", "track", t.id(), "world", t.worldName()));
                 continue;
             }
             Theme theme = null;
@@ -239,7 +237,7 @@ public final class GoKartsPlugin extends JavaPlugin {
                 // A prefab this build no longer has: the world loads as it was saved either way.
             }
             if (TrackBuilder.ownWorld(t.worldName(), theme) == null) {
-                getLogger().warning("Could not load " + t.worldName() + ", the world of track " + t.id() + ".");
+                getLogger().warning(Messages.console("track-world-not-loaded", "world", t.worldName(), "track", t.id()));
             }
         }
     }
@@ -262,15 +260,15 @@ public final class GoKartsPlugin extends JavaPlugin {
                 }
             }
         }
-        if (n > 0) getLogger().info("Removed " + n + " stray item display(s) and bot(s).");
+        if (n > 0) getLogger().info(Messages.console("strays", "count", n));
     }
 
     /** Re-reads config.yml, and tracks.yml too unless a race is using it. Answers whether tracks were read. */
     public boolean reloadSettings() {
+        messages = new Messages(this);
         reloadConfig();
         addNewOptions();
         settings = new Settings(getConfig(), getLogger());
-        messages = new Messages(getConfig());
         if (!races.races().isEmpty()) return false;
         tracks.load();
         loadOwnWorlds();
@@ -278,37 +276,9 @@ public final class GoKartsPlugin extends JavaPlugin {
         return true;
     }
 
-    /**
-     * Messages a newer build reworded, by what they used to say. A server
-     * whose config.yml still says exactly that gets the new wording; one
-     * somebody edited is left as it is. (Q scrapping an item, 0.2.5.)
-     */
-    private static final java.util.Map<String, String> REWORDED = java.util.Map.ofEntries(
-            java.util.Map.entry("messages.how-to", "{prefix} <#E8EAED><#FFD23F>W</#FFD23F>/<#FFD23F>S</#FFD23F> to drive, <#FFD23F>A</#FFD23F>/<#FFD23F>D</#FFD23F> to steer, hold <#FFD23F>Space</#FFD23F> in a corner to drift (let go for a boost), <#FFD23F>F</#FFD23F> or a click to use an item, <#FFD23F>Q</#FFD23F> if you're stuck."),
-            java.util.Map.entry("messages.item-banana", "Banana - F to drop it"),
-            java.util.Map.entry("messages.item-nitro", "Nitro - F to boost"),
-            java.util.Map.entry("messages.item-triple-nitro", "Triple Nitro - {left} left"),
-            java.util.Map.entry("messages.item-rocket", "Rocket - F to fire"),
-            java.util.Map.entry("messages.item-banana-bunch", "Banana Bunch - {left} left"),
-            java.util.Map.entry("messages.item-decoy", "Decoy Box - F to drop it"),
-            java.util.Map.entry("messages.item-orb", "Bumper Orb - F to roll it"),
-            java.util.Map.entry("messages.item-drone", "Storm Drone - F to send it at the leader"),
-            java.util.Map.entry("messages.item-overdrive", "Overdrive - F as often as you like"),
-            java.util.Map.entry("messages.item-shield", "Hyper Shield - F to switch it on"),
-            java.util.Map.entry("messages.item-smoke", "Smoke Bomb - F to blind the leaders"),
-            java.util.Map.entry("messages.item-horn", "Shockwave Horn - F to blow"),
-            java.util.Map.entry("messages.item-surge", "Static Surge - F to zap everybody")
-    );
-
-    /** Writes any option a newer build added into the server's config.yml, with its default, and rewords unedited old ones. */
+    /** Writes any option a newer build added into the server's config.yml, with its default. */
     private void addNewOptions() {
         getConfig().options().copyDefaults(true);
-        org.bukkit.configuration.Configuration defaults = getConfig().getDefaults();
-        for (java.util.Map.Entry<String, String> e : REWORDED.entrySet()) {
-            if (defaults != null && e.getValue().equals(getConfig().getString(e.getKey()))) {
-                getConfig().set(e.getKey(), defaults.getString(e.getKey()));
-            }
-        }
         saveConfig();
     }
 

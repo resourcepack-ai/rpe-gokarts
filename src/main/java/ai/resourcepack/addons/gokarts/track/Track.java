@@ -1,5 +1,6 @@
 package ai.resourcepack.addons.gokarts.track;
 
+import ai.resourcepack.addons.gokarts.config.Messages;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -256,10 +257,10 @@ public final class Track {
     /** What still has to be set before a race can be held here, in the words /kart track list uses. */
     public List<String> missing() {
         List<String> out = new ArrayList<>();
-        if (world() == null) out.add("a loaded world (" + world + ")");
-        if (lobby == null) out.add("a lobby (setlobby)");
-        if (grid.isEmpty()) out.add("a grid slot (addgrid)");
-        if (checkpoints.size() < 3) out.add("at least three checkpoints, the line first (addcheckpoint)");
+        if (world() == null) out.add(Messages.line("missing-world", "world", world));
+        if (lobby == null) out.add(Messages.line("missing-lobby"));
+        if (grid.isEmpty()) out.add(Messages.line("missing-grid"));
+        if (checkpoints.size() < 3) out.add(Messages.line("missing-checkpoints"));
         return out;
     }
 

@@ -1,5 +1,6 @@
 package ai.resourcepack.addons.gokarts.race;
 
+import ai.resourcepack.addons.gokarts.config.Messages;
 import ai.resourcepack.addons.gokarts.GoKartsPlugin;
 import ai.resourcepack.addons.gokarts.config.Settings;
 import ai.resourcepack.addons.gokarts.content.Content;
@@ -155,10 +156,10 @@ public final class Driving {
     private void speedLine(Vehicle v, Player driver) {
         State st = states.get(v.uniqueId());
         String kmh = String.valueOf(Math.round(Math.abs(v.groundSpeed()) * 3.6));
-        StringBuilder line = new StringBuilder(plugin.messages().raw("free-speed").replace("{speed}", kmh));
-        if (st != null && st.boostTicks > 0) line.append(plugin.messages().raw("free-boost"));
+        StringBuilder line = new StringBuilder(Messages.raw("free-speed", "speed", kmh));
+        if (st != null && st.boostTicks > 0) line.append(Messages.raw("free-boost"));
         else if (st != null && st.drifting() && st.driftLevel > 0) {
-            line.append(plugin.messages().raw("free-drift-" + Math.min(3, st.driftLevel)));
+            line.append(Messages.raw("free-drift-" + Math.min(3, st.driftLevel)));
         }
         ai.resourcepack.addons.gokarts.text.Text.actionBar(driver, ai.resourcepack.addons.gokarts.text.Text.mm(line.toString()));
     }

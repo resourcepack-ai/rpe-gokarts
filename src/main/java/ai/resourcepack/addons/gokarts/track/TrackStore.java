@@ -1,5 +1,6 @@
 package ai.resourcepack.addons.gokarts.track;
 
+import ai.resourcepack.addons.gokarts.config.Messages;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -35,7 +36,7 @@ public final class TrackStore {
             try {
                 tracks.put(id, Track.load(id, s));
             } catch (RuntimeException e) {
-                log.warning("Could not read track " + id + " in tracks.yml: " + e.getMessage());
+                log.warning(Messages.console("track-not-read", "track", id, "error", e.getMessage()));
             }
         }
     }
@@ -51,7 +52,7 @@ public final class TrackStore {
         try {
             y.save(file);
         } catch (IOException e) {
-            log.severe("Could not save tracks.yml: " + e.getMessage());
+            log.severe(Messages.console("tracks-not-saved", "error", e.getMessage()));
         }
     }
 

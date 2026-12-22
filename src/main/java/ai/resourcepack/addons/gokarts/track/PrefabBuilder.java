@@ -1,5 +1,6 @@
 package ai.resourcepack.addons.gokarts.track;
 
+import ai.resourcepack.addons.gokarts.config.Messages;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -725,8 +726,7 @@ public final class PrefabBuilder {
                 }
                 w.setSpawnLocation(lobby);
             }
-            plugin.getLogger().info("Built " + prefab.name + " as track " + track.id() + ": " + Math.round(main.length())
-                    + " blocks a lap, " + (prefab.roads.size() - 1) + " branch(es), " + track.checkpoints().size() + " gates.");
+            plugin.getLogger().info(Messages.console("track-built", "name", prefab.name, "track", track.id(), "blocks", Math.round(main.length()), "branches", prefab.roads.size() - 1, "gates", track.checkpoints().size()));
         }
 
         private boolean nearGap(Road.Sample p) {

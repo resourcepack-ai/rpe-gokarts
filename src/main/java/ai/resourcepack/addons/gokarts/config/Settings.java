@@ -110,7 +110,7 @@ public final class Settings {
         for (String name : c.getStringList("karts.offroad-blocks")) {
             Material m = Material.matchMaterial(name);
             if (m != null && m.isBlock()) offroad.add(m);
-            else log.warning("config.yml karts.offroad-blocks: no block called " + name + ".");
+            else log.warning(Messages.console("no-offroad-block", "block", name));
         }
         Material pad = Material.matchMaterial(c.getString("karts.boost-pad-block", "MAGENTA_GLAZED_TERRACOTTA"));
         boostPad = pad != null && pad.isBlock() ? pad : Material.MAGENTA_GLAZED_TERRACOTTA;

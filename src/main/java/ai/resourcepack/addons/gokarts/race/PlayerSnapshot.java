@@ -1,5 +1,6 @@
 package ai.resourcepack.addons.gokarts.race;
 
+import ai.resourcepack.addons.gokarts.config.Messages;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -70,7 +71,7 @@ public final class PlayerSnapshot {
             y.save(file(p.getUniqueId()));
             return true;
         } catch (IOException e) {
-            log.severe("Could not save " + p.getName() + "'s inventory snapshot: " + e.getMessage());
+            log.severe(Messages.console("snapshot-not-saved", "player", p.getName(), "error", e.getMessage()));
             return false;
         }
     }
@@ -85,7 +86,7 @@ public final class PlayerSnapshot {
             ItemStack[] contents = contents(y);
             if (contents != null) p.getInventory().setContents(contents);
         } catch (RuntimeException | ReflectiveOperationException e) {
-            log.severe("Could not read " + p.getName() + "'s saved inventory (kept at " + f.getName() + ".bad): " + e.getMessage());
+            log.severe(Messages.console("snapshot-not-read", "player", p.getName(), "file", f.getName(), "error", e.getMessage()));
             f.renameTo(new File(dir, f.getName() + ".bad"));
             return false;
         }

@@ -1,5 +1,6 @@
 package ai.resourcepack.addons.gokarts.track;
 
+import ai.resourcepack.addons.gokarts.config.Messages;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -57,7 +58,7 @@ public final class TrackUndo {
             else blocks(id).delete();
             y.save(info(id));
         } catch (IOException e) {
-            log.severe("Could not save the undo for track " + id + ": " + e.getMessage() + ". /kart track undo will not be able to take it back.");
+            log.severe(Messages.console("undo-not-saved", "track", id, "error", e.getMessage()));
         }
     }
 

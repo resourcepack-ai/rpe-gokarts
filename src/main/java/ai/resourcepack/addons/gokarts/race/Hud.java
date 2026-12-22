@@ -1,5 +1,6 @@
 package ai.resourcepack.addons.gokarts.race;
 
+import ai.resourcepack.addons.gokarts.config.Messages;
 import ai.resourcepack.addons.gokarts.text.Text;
 import ai.resourcepack.engine.api.ContentId;
 import ai.resourcepack.engine.api.Overlays;
@@ -272,13 +273,12 @@ final class Hud {
 
     static String ordinal(int n) {
         int t = n % 100;
-        String suffix = (t >= 11 && t <= 13) ? "TH" : switch (n % 10) {
-            case 1 -> "ST";
-            case 2 -> "ND";
-            case 3 -> "RD";
-            default -> "TH";
-        };
-        return n + suffix;
+        return Messages.raw((t >= 11 && t <= 13) ? "place-th" : switch (n % 10) {
+            case 1 -> "place-st";
+            case 2 -> "place-nd";
+            case 3 -> "place-rd";
+            default -> "place-th";
+        }, "place", n);
     }
 
     /** Text spelled out of the HUD's lettering: one glyph per character, a space where there is one. */

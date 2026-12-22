@@ -1,5 +1,6 @@
 package ai.resourcepack.addons.gokarts.content;
 
+import ai.resourcepack.addons.gokarts.config.Messages;
 import ai.resourcepack.engine.RPEnginePlugin;
 import ai.resourcepack.engine.api.ContentId;
 import org.bukkit.Location;
@@ -41,8 +42,7 @@ public final class Content {
     public ItemStack item(String path) {
         return engine.items().create(id(path)).orElseGet(() -> {
             if (missing.add(path)) {
-                org.bukkit.Bukkit.getLogger().warning("[RPEGoKarts] RP Engine has no item " + NS + ":" + path
-                        + ". Is the gokarts content installed (plugins/RPEngine/content/gokarts) and loaded (/rp reload)?");
+                org.bukkit.Bukkit.getLogger().warning("[RPEGoKarts] " + Messages.console("item-missing", "pack", NS, "item", path));
             }
             return new ItemStack(Material.PAPER);
         });
@@ -80,7 +80,7 @@ public final class Content {
             }
         } catch (RuntimeException e) {
             if (missing.add("vfx:" + path)) {
-                org.bukkit.Bukkit.getLogger().warning("[RPEGoKarts] Could not play the VFX " + NS + ":" + path + ": " + e.getMessage());
+                org.bukkit.Bukkit.getLogger().warning("[RPEGoKarts] " + Messages.console("vfx-not-played", "pack", NS, "item", path, "error", e.getMessage()));
             }
         }
     }
@@ -134,11 +134,11 @@ public final class Content {
             engine.vfx().play(id(path), kart.location(), driver, options.build());
         } catch (ReflectiveOperationException e) {
             if (missing.add("vfx-follow")) {
-                org.bukkit.Bukkit.getLogger().warning("[RPEGoKarts] Could not have a VFX follow a kart: " + e);
+                org.bukkit.Bukkit.getLogger().warning("[RPEGoKarts] " + Messages.console("vfx-not-following", "error", e));
             }
         } catch (RuntimeException e) {
             if (missing.add("vfx:" + path)) {
-                org.bukkit.Bukkit.getLogger().warning("[RPEGoKarts] Could not play the VFX " + NS + ":" + path + ": " + e.getMessage());
+                org.bukkit.Bukkit.getLogger().warning("[RPEGoKarts] " + Messages.console("vfx-not-played", "pack", NS, "item", path, "error", e.getMessage()));
             }
         }
     }

@@ -1,5 +1,6 @@
 package ai.resourcepack.addons.gokarts.command;
 
+import ai.resourcepack.addons.gokarts.config.Messages;
 import ai.resourcepack.addons.gokarts.GoKartsPlugin;
 import ai.resourcepack.addons.gokarts.race.KartColour;
 import ai.resourcepack.addons.gokarts.race.Race;
@@ -48,7 +49,7 @@ public final class KartCommand implements TabExecutor {
 
     private boolean busy(CommandSender s, String id) {
         if (!busy.contains(id)) return false;
-        Text.send(s, Text.error(id + " is still being built or undone. Wait for it to finish."));
+        Text.send(s, Messages.text("commands.track-busy", "track", id));
         return true;
     }
 
@@ -96,7 +97,7 @@ public final class KartCommand implements TabExecutor {
         if (p == null || !allowed(p, Perms.JOIN)) return;
         Track t = a.length > 0 ? plugin.tracks().get(a[0]) : plugin.races().defaultTrack();
         if (a.length > 0 && t == null) {
-            Text.send(p, Text.error("No track called " + Text.MM.escapeTags(a[0]) + "."));
+            Text.send(p, Messages.text("commands.no-track", "track", a[0]));
             return;
         }
         plugin.races().join(p, t);
@@ -125,8 +126,7 @@ public final class KartCommand implements TabExecutor {
         plugin.colours().put(p.getUniqueId(), c);
         Race r = plugin.races().of(p);
         if (r != null) r.wantColour(p, c);
-        Text.send(p, Text.mm(plugin.messages().raw("colour-set").replace("{prefix}", plugin.messages().raw("prefix"))
-                .replace("{hex}", c.hex()).replace("{colour}", c.id())));
+        Text.send(p, plugin.messages().component("colour-set", "hex", c.hex(), "colour", c.id()));
     }
 
     private void results(CommandSender s) {
@@ -135,7 +135,7 @@ public final class KartCommand implements TabExecutor {
         Race r = plugin.races().of(p);
         if (r == null || r.lastResults().isEmpty()) r = plugin.races().lastFinished();
         if (r == null || r.lastResults().isEmpty()) {
-            Text.send(p, Text.error("There are no results yet."));
+            Text.send(p, Messages.text("commands.no-results"));
             return;
         }
         plugin.results().open(p, r);
@@ -156,7 +156,7 @@ public final class KartCommand implements TabExecutor {
                 try {
                     bots = Math.max(0, Integer.parseInt(arg.substring(arg.indexOf('=') + 1)));
                 } catch (NumberFormatException e) {
-                    Text.send(s, Text.error("--withBots takes a number of bots: --withBots=5."));
+                    Text.send(s, Messages.text("commands.usage-bots"));
                     return;
                 }
             } else {
@@ -165,7 +165,7 @@ public final class KartCommand implements TabExecutor {
         }
         if (bots != 0 && !allowed(s, Perms.START_BOTS)) return;
         if (bots != 0 && !plugin.botsSupported()) {
-            Text.send(s, Text.error("Bots need RP Engine 0.2.51 or newer. Update it from resourcepack.ai/rp-engine."));
+            Text.send(s, Messages.text("commands.bots-need-engine"));
             return;
         }
         a = kept.toArray(new String[0]);
@@ -174,7 +174,7 @@ public final class KartCommand implements TabExecutor {
         if (a.length > 0) {
             Track t = plugin.tracks().get(a[0]);
             if (t == null) {
-                Text.send(s, Text.error("No track called " + Text.MM.escapeTags(a[0]) + "."));
+                Text.send(s, Messages.text("commands.no-track", "track", a[0]));
                 return;
             }
             r = plugin.races().existing(t.id());
@@ -187,10 +187,11 @@ public final class KartCommand implements TabExecutor {
             r = plugin.races().of(p);
         }
         if (r == null) {
-            Text.send(s, Text.error("Nobody is waiting to race. /kart start <track> from in its lobby."));
+            Text.send(s, Messages.text("commands.nobody-waiting"));
             return;
         }
-        if (!r.start(bots)) Text.send(s, Text.error("That race can't start now (" + r.phase().name().toLowerCase(Locale.ROOT) + ")."));
+        if (!r.start(bots)) Text.send(s, Messages.text("commands.cannot-start", "phase",
+                Messages.markup("commands.phase-" + r.phase().name().toLowerCase(Locale.ROOT))));
     }
 
     private void stop(CommandSender s, String[] a) {
@@ -203,32 +204,33 @@ public final class KartCommand implements TabExecutor {
             r = plugin.races().of(p);
         }
         if (r == null) {
-            Text.send(s, Text.error("No race to stop."));
+            Text.send(s, Messages.text("commands.no-race"));
             return;
         }
         plugin.races().stop(r);
-        Text.send(s, Text.msg("Stopped."));
+        Text.send(s, Messages.text("commands.stopped"));
     }
 
     /** /kart item <item> [player]: hands a racer an item, as a box would. */
     private void item(CommandSender s, String[] a) {
         if (!allowed(s, Perms.ITEM)) return;
         if (a.length < 1) {
-            Text.send(s, Text.error("/kart item <" + String.join("|", Race.itemKeys()) + "> [player]"));
+            Text.send(s, Messages.text("commands.usage-item", "items", String.join("|", Race.itemKeys())));
             return;
         }
         Player to = a.length > 1 ? Bukkit.getPlayerExact(a[1]) : player(s);
         if (to == null) {
-            if (a.length > 1) Text.send(s, Text.error("Nobody called " + Text.MM.escapeTags(a[1]) + " is online."));
+            if (a.length > 1) Text.send(s, Messages.text("unknown-player", "player", a[1]));
             return;
         }
         Race race = plugin.races().of(to);
         if (race == null || !race.giveItem(to, a[0].toLowerCase(Locale.ROOT))) {
-            Text.send(s, Text.error(Race.itemKeys().contains(a[0].toLowerCase(Locale.ROOT))
-                    ? to.getName() + " is not racing right now." : "No item called " + Text.MM.escapeTags(a[0]) + "."));
+            Text.send(s, Race.itemKeys().contains(a[0].toLowerCase(Locale.ROOT))
+                    ? Messages.text("commands.not-racing", "player", to.getName())
+                    : Messages.text("commands.no-item", "item", a[0]));
             return;
         }
-        Text.send(s, Text.msg("Gave " + to.getName() + " " + a[0].toLowerCase(Locale.ROOT) + "."));
+        Text.send(s, Messages.text("commands.item-given", "player", to.getName(), "item", a[0].toLowerCase(Locale.ROOT)));
     }
 
     private void give(CommandSender s, String[] a) {
@@ -253,30 +255,29 @@ public final class KartCommand implements TabExecutor {
         }
         ItemStack kart = plugin.content().item(c.item());
         to.getInventory().addItem(kart).values().forEach(left -> to.getWorld().dropItem(to.getLocation(), left));
-        Text.send(to, Text.mm(plugin.messages().raw("given").replace("{prefix}", plugin.messages().raw("prefix"))
-                .replace("{hex}", c.hex()).replace("{colour}", c.id())));
+        Text.send(to, plugin.messages().component("given", "hex", c.hex(), "colour", c.id()));
         if (to != s) {
-            Text.send(s, Text.mm(plugin.messages().raw("given-other").replace("{prefix}", plugin.messages().raw("prefix"))
-                    .replace("{player}", Text.MM.escapeTags(to.getName())).replace("{hex}", c.hex()).replace("{colour}", c.id())));
+            Text.send(s, plugin.messages().component("given-other", "player", to.getName(),
+                    "hex", c.hex(), "colour", c.id()));
         }
     }
 
     private void reload(CommandSender s) {
         if (!allowed(s, Perms.RELOAD)) return;
         if (!busy.isEmpty()) {
-            Text.send(s, Text.error("A track is still being built or undone (" + String.join(", ", busy) + "). Reload once it is done."));
+            Text.send(s, Messages.text("commands.reload-later", "tracks", String.join(", ", busy)));
             return;
         }
         boolean tracks = plugin.reloadSettings();
         Text.send(s, plugin.messages().component("reloaded", "tracks",
-                plugin.messages().raw(tracks ? "reloaded-tracks" : "reloaded-not-tracks")));
+                Messages.markup(tracks ? "reloaded-tracks" : "reloaded-not-tracks")));
     }
 
     /** /kart as <player> <subcommand...>: for NPCs and the console. Checked against the target's permissions. */
     private void as(CommandSender s, String[] a) {
         if (!allowed(s, Perms.AS)) return;
         if (a.length < 2) {
-            Text.send(s, Text.error("/kart as <player> <subcommand...>"));
+            Text.send(s, Messages.text("commands.usage-as"));
             return;
         }
         Player target = Bukkit.getPlayerExact(a[0]);
@@ -304,12 +305,12 @@ public final class KartCommand implements TabExecutor {
             return;
         }
         if (a.length < 2) {
-            Text.send(s, Text.error("/kart track " + sub + " <id> ..."));
+            Text.send(s, Messages.text("commands.usage-track", "subcommand", sub));
             return;
         }
         String id = TrackStore.normalise(a[1]);
         if (!TrackStore.validId(id)) {
-            Text.send(s, Text.error("A track id is lowercase letters, digits, - and _."));
+            Text.send(s, Messages.text("commands.bad-track-id"));
             return;
         }
         if (sub.equals("generate")) {
@@ -322,18 +323,18 @@ public final class KartCommand implements TabExecutor {
         }
         if (sub.equals("create")) {
             if (plugin.tracks().get(id) != null) {
-                Text.send(s, Text.error("There is already a track called " + id + "."));
+                Text.send(s, Messages.text("commands.track-exists", "track", id));
                 return;
             }
             Track t = plugin.tracks().create(id);
             if (s instanceof Player p) t.world(p.getWorld());
             plugin.tracks().save();
-            Text.send(s, Text.msg("Created " + id + ". Now: setlobby, addgrid (each slot), addcheckpoint (the line first, then round the lap), addbox, enable."));
+            Text.send(s, Messages.text("commands.track-created", "track", id));
             return;
         }
         Track t = plugin.tracks().get(id);
         if (t == null) {
-            Text.send(s, Text.error("No track called " + id + "."));
+            Text.send(s, Messages.text("commands.no-track", "track", id));
             return;
         }
         Location here = s instanceof Player p ? p.getLocation() : null;
@@ -341,72 +342,73 @@ public final class KartCommand implements TabExecutor {
             case "setlobby" -> {
                 if (here == null) { player(s); return; }
                 t.lobby(here);
-                done(s, "Lobby set.");
+                done(s, "lobby-set");
             }
             case "addgrid" -> {
                 if (here == null) { player(s); return; }
                 if (!here.getWorld().getName().equals(t.worldName())) t.world(here.getWorld());
                 t.grid().add(here.clone());
-                done(s, "Grid slot " + t.grid().size() + " added, facing the way you face.");
+                done(s, "grid-added", "slot", t.grid().size());
             }
             case "cleargrid" -> {
                 t.grid().clear();
-                done(s, "Grid cleared.");
+                done(s, "grid-cleared");
             }
             case "addcheckpoint" -> {
                 if (here == null) { player(s); return; }
                 double radius = a.length > 2 ? parse(a[2], Double.NaN) : 6;
                 // A gate nobody can pass sends every racer back to the one before it, for ever.
                 if (!(radius >= 1 && radius <= 64)) {
-                    Text.send(s, Text.error("A checkpoint's radius is a number of blocks from 1 to 64; " + Text.MM.escapeTags(a[2]) + " is not."));
+                    Text.send(s, Messages.text("commands.bad-radius", "value", a[2]));
                     return;
                 }
                 t.checkpoints().add(new Track.Checkpoint(here.getX(), here.getY(), here.getZ(), radius));
                 int n = t.checkpoints().size() - 1;
-                done(s, "Checkpoint " + n + (n == 0 ? " (the start/finish line)" : "") + " added, radius " + radius + ".");
+                done(s, n == 0 ? "line-added" : "checkpoint-added", "checkpoint", n, "radius", radius);
             }
             case "clearcheckpoints" -> {
                 t.checkpoints().clear();
-                done(s, "Checkpoints cleared.");
+                done(s, "checkpoints-cleared");
             }
             case "addbox" -> {
                 if (here == null) { player(s); return; }
                 t.boxes().add(new Vector(here.getX(), here.getY() + 0.9, here.getZ()));
-                done(s, "Item box " + t.boxes().size() + " added.");
+                done(s, "box-added", "box", t.boxes().size());
             }
             case "clearboxes" -> {
                 t.boxes().clear();
-                done(s, "Item boxes cleared.");
+                done(s, "boxes-cleared");
             }
             case "laps" -> {
                 double asked = a.length > 2 ? parse(a[2], Double.NaN) : 0;
                 if (Double.isNaN(asked) || asked < 0 || asked > 50) {
-                    Text.send(s, Text.error("Laps is a whole number from 1 to 50, or 0 for config.yml's; " + Text.MM.escapeTags(a[2]) + " is not."));
+                    Text.send(s, Messages.text("commands.bad-laps", "value", a[2]));
                     return;
                 }
                 int laps = (int) asked;
                 t.laps(laps);
-                done(s, laps <= 0 ? "Laps back to config.yml's." : "Laps: " + laps + ".");
+                if (laps <= 0) done(s, "laps-default");
+                else done(s, "laps-set", "laps", laps);
             }
             case "enable" -> {
                 if (!t.missing().isEmpty()) {
-                    Text.send(s, Text.error(t.id() + " still needs " + String.join(", ", t.missing()) + "."));
+                    Text.send(s, Messages.text("commands.track-still-needs", "track", t.id(), "missing", String.join(", ", t.missing())));
                     return;
                 }
                 t.enabled(true);
-                done(s, t.id() + " is open.");
+                done(s, "track-enabled", "track", t.id());
             }
             case "disable" -> {
                 t.enabled(false);
                 plugin.races().shut(t);
-                done(s, t.id() + " is closed.");
+                done(s, "track-disabled", "track", t.id());
             }
             case "tp" -> {
                 Player p = player(s);
                 if (p == null) return;
                 Location to = t.lobby() != null ? t.lobby() : !t.grid().isEmpty() ? t.grid().get(0) : null;
                 if (to == null || t.world() == null) {
-                    Text.send(s, Text.error(t.id() + " has nowhere to go to yet."));
+                    Text.send(s, Messages.text("commands.nowhere-to-go", "track", t.id()));
                     return;
                 }
                 to.setWorld(t.world());
@@ -414,42 +416,43 @@ public final class KartCommand implements TabExecutor {
             }
             case "name" -> {
                 if (a.length < 3) {
-                    Text.send(s, Text.error("/kart track name <id> <name...>"));
+                    Text.send(s, Messages.text("commands.usage-name"));
                     return;
                 }
                 t.name(String.join(" ", Arrays.copyOfRange(a, 2, a.length)));
-                done(s, "Named " + Text.MM.escapeTags(t.name()) + ".");
+                done(s, "track-named", "name", t.name());
             }
             case "delete" -> {
                 if (a.length < 3 || !a[2].equalsIgnoreCase("confirm")) {
-                    Text.send(s, Text.error("/kart track delete " + id + " confirm - this ends its race and forgets the track (the blocks stay)."));
+                    Text.send(s, Messages.text("commands.delete-confirm", "track", id));
                     return;
                 }
                 plugin.races().shut(t);
                 plugin.tracks().delete(id);
                 plugin.tracks().save();
-                Text.send(s, Text.msg("Deleted " + id + "."));
+                Text.send(s, Messages.text("commands.track-deleted", "track", id));
             }
             default -> help(s);
         }
     }
 
-    private void done(CommandSender s, String text) {
+    /** Saves the tracks and says so, with one of {@code commands}. */
+    private void done(CommandSender s, String key, Object... values) {
         plugin.tracks().save();
-        Text.send(s, Text.msg(Text.MM.escapeTags(text)));
+        Text.send(s, Messages.text("commands." + key, values));
     }
 
     private void listTracks(CommandSender s) {
         if (plugin.tracks().all().isEmpty()) {
-            Text.send(s, Text.msg("No tracks yet. <#FFD23F>/kart track generate main</#FFD23F> builds one in a world of its own."));
+            Text.send(s, Messages.text("commands.no-tracks"));
             return;
         }
         for (Track t : plugin.tracks().all()) {
             List<String> missing = t.missing();
-            String state = !missing.isEmpty() ? "<#FF5C5C>needs " + Text.MM.escapeTags(String.join(", ", missing)) + "</#FF5C5C>"
-                    : t.enabled() ? "<#5BE37D>open</#5BE37D>" : "<#9AA0A6>closed</#9AA0A6>";
-            Text.send(s, Text.msg("<#FFD23F>" + t.id() + "</#FFD23F> <#9AA0A6>" + Text.MM.escapeTags(t.name()) + " - "
-                    + t.grid().size() + " grid, " + t.checkpoints().size() + " gates, " + t.boxes().size() + " boxes -</#9AA0A6> " + state));
+            Object state = !missing.isEmpty() ? Messages.markup("commands.state-needs", "missing", String.join(", ", missing))
+                    : t.enabled() ? Messages.markup("commands.state-open") : Messages.markup("commands.state-closed");
+            Text.send(s, Messages.text("commands.track-line", "track", t.id(), "name", t.name(), "grid", t.grid().size(),
+                    "gates", t.checkpoints().size(), "boxes", t.boxes().size(), "state", state));
         }
     }
 
@@ -471,7 +474,7 @@ public final class KartCommand implements TabExecutor {
         if (a.length >= 6 && a[0].equalsIgnoreCase("at")) {
             World w = TrackBuilder.world(a[1]);
             if (w == null) {
-                Text.send(s, Text.error("No world called " + Text.MM.escapeTags(a[1]) + " is loaded."));
+                Text.send(s, Messages.text("commands.no-world", "world", a[1]));
                 return;
             }
             where = new Location(w, parse(a[2], 0), parse(a[3], 64), parse(a[4], 0), (float) parse(a[5], 0), 0);
@@ -480,11 +483,7 @@ public final class KartCommand implements TabExecutor {
             Player p = player(s);
             if (p == null) return;
             if (a.length < 2 || !a[1].equalsIgnoreCase("confirm")) {
-                Text.send(s, Text.msg("This builds the circuit where you stand, its start straight running the way you face, "
-                        + "and replaces every block in a box up to about 200 by 230 blocks round it, from fifteen below your feet "
-                        + "to fourteen above (<#FFD23F>/kart track undo " + id + "</#FFD23F> puts them back, though not what chests and signs "
-                        + "held). Run <#FFD23F>/kart track generate " + id + " here confirm [prefab] [name]</#FFD23F> to build it. "
-                        + "Without <#FFD23F>here</#FFD23F> it gets a world of its own."));
+                Text.send(s, Messages.text("commands.generate-here-confirm", "track", id));
                 return;
             }
             where = p.getLocation();
@@ -501,16 +500,16 @@ public final class KartCommand implements TabExecutor {
         try {
             prefab = Prefab.load(prefabId);
         } catch (java.io.IOException err) {
-            Text.send(s, Text.error("Could not read the prefab " + prefabId + ": " + Text.MM.escapeTags(String.valueOf(err.getMessage()))));
+            Text.send(s, Messages.text("commands.prefab-not-read", "prefab", prefabId, "error", err.getMessage()));
             return;
         }
         if (ownWorld) {
             String worldName = freeWorldName(id);
-            Text.send(s, Text.msg("Making a new " + prefab.theme.title.toLowerCase(Locale.ROOT) + " world for it, <#FFD23F>"
-                    + worldName + "</#FFD23F>..."));
+            Text.send(s, Messages.text("commands.making-world", "theme",
+                    Messages.markup("commands.theme-" + prefabId), "world", worldName));
             World w = TrackBuilder.ownWorld(worldName, prefab.theme);
             if (w == null) {
-                Text.send(s, Text.error("The server would not make the world " + worldName + "."));
+                Text.send(s, Messages.text("commands.world-not-made", "world", worldName));
                 return;
             }
             where = TrackBuilder.ownWorldOrigin(w);
@@ -525,17 +524,15 @@ public final class KartCommand implements TabExecutor {
         BlockUndo undo = ownWorld ? null : new BlockUndo(where.getWorld().getName());
         boolean own = ownWorld;
         Location at = where;
-        Text.send(s, Text.msg("Building <#FFD23F>" + Text.MM.escapeTags(prefab.name) + "</#FFD23F> as " + id + "..."));
+        Text.send(s, Messages.text("commands.building", "name", prefab.name, "track", id));
         busy.add(id);
         PrefabBuilder.build(plugin, t, prefab, at, own, undo,
-                percent -> Text.send(s, Text.msg("<#9AA0A6>" + percent + "%</#9AA0A6>")),
+                percent -> Text.send(s, Messages.text("commands.progress", "percent", percent)),
                 () -> {
                     busy.remove(id);
                     plugin.tracks().save();
                     plugin.undo().remember(id, own, at.getWorld().getName(), before, undo);
-                    Text.send(s, Text.msg("<#5BE37D>" + id + " is built and open.</#5BE37D> <#FFD23F>/kart join " + id
-                            + "</#FFD23F>, then <#FFD23F>/kart start</#FFD23F>. <#9AA0A6>Changed your mind? /kart track undo "
-                            + id + "</#9AA0A6>"));
+                    Text.send(s, Messages.text("commands.built", "track", id));
                     if (own && s instanceof Player p && p.isOnline() && plugin.races().of(p) == null) p.teleport(t.lobby());
                 });
     }
@@ -566,16 +563,14 @@ public final class KartCommand implements TabExecutor {
         if (busy(s, id)) return;
         TrackUndo.Entry e = plugin.undo().get(id);
         if (e == null) {
-            Text.send(s, Text.error("Nothing to undo for " + id + ": only the last /kart track generate can be taken back."));
+            Text.send(s, Messages.text("commands.nothing-to-undo", "track", id));
             return;
         }
-        String after = e.previous() == null ? id + " is forgotten" : id + " goes back to what it was before";
         if (a.length < 1 || !a[0].equalsIgnoreCase("confirm")) {
-            String what = e.ownWorld()
-                    ? "deletes the world <#FFD23F>" + Text.MM.escapeTags(e.world()) + "</#FFD23F> and everything in it"
-                    : "puts back the " + e.blocks() + " blocks it replaced in <#FFD23F>" + Text.MM.escapeTags(e.world()) + "</#FFD23F>";
-            Text.send(s, Text.msg("Undoing " + id + " " + what + ", and " + after + ". Run <#FFD23F>/kart track undo " + id
-                    + " confirm</#FFD23F> to do it."));
+            Text.send(s, e.ownWorld() ? Messages.text("commands.undo-world", "track", id, "world", e.world())
+                    : Messages.text("commands.undo-blocks", "track", id, "world", e.world(), "count", e.blocks()));
+            Text.send(s, Messages.text(e.previous() == null ? "commands.undo-forgets" : "commands.undo-restores", "track", id));
+            Text.send(s, Messages.text("commands.undo-confirm", "track", id));
             return;
         }
         Track t = plugin.tracks().get(id);
@@ -590,7 +585,7 @@ public final class KartCommand implements TabExecutor {
             else plugin.tracks().delete(id);
             plugin.tracks().save();
             plugin.undo().forget(id);
-            Text.send(s, Text.msg("<#5BE37D>Undone.</#5BE37D> " + Text.MM.escapeTags(after) + "."));
+            Text.send(s, Messages.text(e.previous() == null ? "commands.undone-forgotten" : "commands.undone-restored", "track", id));
         };
         if (e.ownWorld()) {
             if (deleteOwnWorld(s, e.world())) finish.run();
@@ -600,12 +595,12 @@ public final class KartCommand implements TabExecutor {
         try {
             blocks = plugin.undo().loadBlocks(id);
         } catch (java.io.IOException err) {
-            Text.send(s, Text.error("Could not read the undo for " + id + ": " + Text.MM.escapeTags(String.valueOf(err.getMessage()))));
+            Text.send(s, Messages.text("commands.undo-not-read", "track", id, "error", err.getMessage()));
             return;
         }
-        Text.send(s, Text.msg("Putting back " + blocks.size() + " blocks..."));
+        Text.send(s, Messages.text("commands.undoing", "count", blocks.size()));
         busy.add(id);
-        blocks.restore(plugin, percent -> Text.send(s, Text.msg("<#9AA0A6>" + percent + "%</#9AA0A6>")), restored -> finish.run());
+        blocks.restore(plugin, percent -> Text.send(s, Messages.text("commands.progress", "percent", percent)), restored -> finish.run());
     }
 
     /**
@@ -614,7 +609,7 @@ public final class KartCommand implements TabExecutor {
      */
     private boolean deleteOwnWorld(CommandSender s, String name) {
         if (name == null || !name.startsWith("gokarts_")) {
-            Text.send(s, Text.error(Text.MM.escapeTags(String.valueOf(name)) + " was not made by Go Karts; not deleting it."));
+            Text.send(s, Messages.text("commands.world-not-ours", "world", name));
             return false;
         }
         java.io.File folder = TrackBuilder.worldFolder(name);
@@ -623,7 +618,7 @@ public final class KartCommand implements TabExecutor {
             World home = Bukkit.getWorlds().get(0);
             for (Player p : w.getPlayers()) p.teleport(home.getSpawnLocation());
             if (!Bukkit.unloadWorld(w, false)) {
-                Text.send(s, Text.error("The server would not unload " + name + ". Is it the main world, or still in use?"));
+                Text.send(s, Messages.text("commands.world-not-unloaded", "world", name));
                 return false;
             }
         }
@@ -638,8 +633,7 @@ public final class KartCommand implements TabExecutor {
                 }
             }
         } catch (java.io.IOException err) {
-            Text.send(s, Text.error("Unloaded " + name + " but could not delete its folder: "
-                    + Text.MM.escapeTags(String.valueOf(err.getMessage()))));
+            Text.send(s, Messages.text("commands.world-not-deleted", "world", name, "error", err.getMessage()));
         }
         return true;
     }
@@ -653,22 +647,20 @@ public final class KartCommand implements TabExecutor {
     }
 
     private void help(CommandSender s) {
-        List<String> lines = new ArrayList<>();
-        lines.add("<#FFD23F>/kart join</#FFD23F> [track] <#9AA0A6>- into the lobby</#9AA0A6>");
-        lines.add("<#FFD23F>/kart leave</#FFD23F> <#9AA0A6>- out, with your things back</#9AA0A6>");
-        if (s.hasPermission(Perms.COLOUR)) lines.add("<#FFD23F>/kart colour</#FFD23F> <colour> <#9AA0A6>- the kart you'd like</#9AA0A6>");
-        if (s.hasPermission(Perms.RESULTS)) lines.add("<#FFD23F>/kart results</#FFD23F> <#9AA0A6>- the last race's results</#9AA0A6>");
-        if (s.hasPermission(Perms.START)) lines.add("<#FFD23F>/kart start</#FFD23F> [track] <#9AA0A6>- start now, alone is fine</#9AA0A6>");
-        if (s.hasPermission(Perms.START_BOTS)) lines.add("<#FFD23F>/kart start</#FFD23F> [track] --withBots[=N] <#9AA0A6>- with computer drivers, filling the grid or N of them</#9AA0A6>");
-        if (s.hasPermission(Perms.STOP)) lines.add("<#FFD23F>/kart stop</#FFD23F> [track]");
-        if (s.hasPermission(Perms.GIVE)) lines.add("<#FFD23F>/kart give</#FFD23F> [colour] [player] <#9AA0A6>- a kart to drive anywhere</#9AA0A6>");
-        if (s.hasPermission(Perms.ITEM)) lines.add("<#FFD23F>/kart item</#FFD23F> <item> [player] <#9AA0A6>- hand a racer an item</#9AA0A6>");
-        if (s.hasPermission(Perms.TRACK_GENERATE)) lines.add("<#FFD23F>/kart track generate</#FFD23F> <id> [here confirm] [meadow|desert|frost|neon] [name] <#9AA0A6>- build a circuit, in a new world unless here</#9AA0A6>");
-        if (s.hasPermission(Perms.TRACK_UNDO)) lines.add("<#FFD23F>/kart track undo</#FFD23F> <id> confirm <#9AA0A6>- take the last generate back</#9AA0A6>");
-        if (s.hasPermission(Perms.TRACK)) lines.add("<#FFD23F>/kart track</#FFD23F> list|create|setlobby|addgrid|cleargrid|addcheckpoint|clearcheckpoints|addbox|clearboxes|laps|enable|disable|tp|name|delete");
-        if (s.hasPermission(Perms.RELOAD)) lines.add("<#FFD23F>/kart reload</#FFD23F>");
-        if (s.hasPermission(Perms.AS)) lines.add("<#FFD23F>/kart as</#FFD23F> <player> <subcommand...>");
-        for (String line : lines) Text.send(s, Text.msg(line));
+        Text.send(s, Messages.text("commands.help-join"));
+        Text.send(s, Messages.text("commands.help-leave"));
+        if (s.hasPermission(Perms.COLOUR)) Text.send(s, Messages.text("commands.help-colour"));
+        if (s.hasPermission(Perms.RESULTS)) Text.send(s, Messages.text("commands.help-results"));
+        if (s.hasPermission(Perms.START)) Text.send(s, Messages.text("commands.help-start"));
+        if (s.hasPermission(Perms.START_BOTS)) Text.send(s, Messages.text("commands.help-start-bots"));
+        if (s.hasPermission(Perms.STOP)) Text.send(s, Messages.text("commands.help-stop"));
+        if (s.hasPermission(Perms.GIVE)) Text.send(s, Messages.text("commands.help-give"));
+        if (s.hasPermission(Perms.ITEM)) Text.send(s, Messages.text("commands.help-item"));
+        if (s.hasPermission(Perms.TRACK_GENERATE)) Text.send(s, Messages.text("commands.help-track-generate"));
+        if (s.hasPermission(Perms.TRACK_UNDO)) Text.send(s, Messages.text("commands.help-track-undo"));
+        if (s.hasPermission(Perms.TRACK)) Text.send(s, Messages.text("commands.help-track"));
+        if (s.hasPermission(Perms.RELOAD)) Text.send(s, Messages.text("commands.help-reload"));
+        if (s.hasPermission(Perms.AS)) Text.send(s, Messages.text("commands.help-as"));
     }
 
     // ---- tab completion ----------------------------------------------------------------

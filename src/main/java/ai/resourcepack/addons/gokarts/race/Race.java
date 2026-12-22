@@ -153,11 +153,10 @@ public final class Race {
         p.setGameMode(GameMode.ADVENTURE);
         p.teleport(track.lobby());
         boolean running = phase == Phase.GRID || phase == Phase.RACING;
-        String hint = running ? "" : p.hasPermission(Perms.START) ? messages().raw("hint-start")
-                : !settings().autoStart ? messages().raw("hint-staff")
-                : messages().raw("hint-wait").replace("{min}", String.valueOf(settings().minPlayers));
-        Text.send(p, Text.mm(messages().raw("joined").replace("{prefix}", messages().raw("prefix"))
-                .replace("{track}", Text.MM.escapeTags(track.name())).replace("{hint}", hint)));
+        Object hint = running ? "" : p.hasPermission(Perms.START) ? Messages.markup("hint-start")
+                : !settings().autoStart ? Messages.markup("hint-staff")
+                : Messages.markup("hint-wait", "min", settings().minPlayers);
+        Text.send(p, messages().component("joined", "track", track.name(), "hint", hint));
         if (running) {
             Text.send(p, messages().component("race-running", "track", track.name()));
         }
@@ -263,8 +262,7 @@ public final class Race {
             slot.setWorld(track.world());
             Optional<Vehicle> made = content().engine().vehicles().spawn(slot, Content.id(r.colour.vehicle()));
             if (made.isEmpty()) {
-                plugin.getLogger().warning("RP Engine would not park " + Content.NS + ":" + r.colour.vehicle()
-                        + ". Is the gokarts content loaded (/rp reload)?");
+                plugin.getLogger().warning(Messages.console("kart-not-parked", "pack", Content.NS, "vehicle", r.colour.vehicle()));
                 r.colour = null;
                 continue;
             }
@@ -383,20 +381,17 @@ public final class Race {
     }
 
     private void lobbyBar(int seconds) {
-        String line;
-        if (seconds >= 0) {
-            line = messages().raw("lobby-count").replace("{track}", track.name())
-                    .replace("{n}", String.valueOf(members.size())).replace("{seconds}", String.valueOf(seconds));
-        } else {
-            line = messages().raw("lobby-wait").replace("{track}", track.name()).replace("{n}", String.valueOf(members.size()));
-        }
         for (Racer r : members.values()) {
             Player p = r.player();
             if (p == null) continue;
-            String need = p.hasPermission(Perms.START) ? messages().raw("lobby-op")
-                    : !settings().autoStart ? messages().raw("lobby-staff")
-                    : messages().raw("lobby-need").replace("{more}", String.valueOf(Math.max(0, settings().minPlayers - members.size())));
-            Text.actionBar(p, Text.mm(line.replace("{need}", need)));
+            if (seconds >= 0) {
+                Text.actionBar(p, Messages.text("lobby-count", "track", track.name(), "n", members.size(), "seconds", seconds));
+                continue;
+            }
+            Object need = p.hasPermission(Perms.START) ? Messages.markup("lobby-op")
+                    : !settings().autoStart ? Messages.markup("lobby-staff")
+                    : Messages.markup("lobby-need", "more", Math.max(0, settings().minPlayers - members.size()));
+            Text.actionBar(p, Messages.text("lobby-wait", "track", track.name(), "n", members.size(), "need", need));
         }
     }
 

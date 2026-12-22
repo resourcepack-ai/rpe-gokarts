@@ -1,5 +1,6 @@
 package ai.resourcepack.addons.gokarts.race;
 
+import ai.resourcepack.addons.gokarts.config.Messages;
 import ai.resourcepack.addons.gokarts.track.Track;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -75,7 +76,7 @@ public final class Records {
         try {
             yaml.save(file);
         } catch (IOException e) {
-            log.severe("Could not save records.yml: " + e.getMessage());
+            log.severe(Messages.console("records-not-saved", "error", e.getMessage()));
         }
     }
 }

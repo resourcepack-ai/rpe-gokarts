@@ -2,6 +2,7 @@ package ai.resourcepack.addons.gokarts.text;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.KeybindComponent;
+import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.flattener.ComponentFlattener;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -39,20 +40,8 @@ public final class Text {
     public static final TextColor MUTED = TextColor.color(0x9AA0A6);
     public static final TextColor DIM = TextColor.color(0x5F6368);
 
-    /** "GO KARTS" in a start-light sweep: red, amber, green. */
-    public static final String BRAND = "<bold><gradient:#FF4655:#FFD23F:#5BE37D>GO KARTS</gradient></bold>";
-
     public static Component mm(String miniMessage, TagResolver... resolvers) {
         return MM.deserialize(miniMessage, resolvers).decoration(TextDecoration.ITALIC, false);
-    }
-
-    /** A chat line: the brand, a thin divider and the message in the body colour. */
-    public static Component msg(String miniMessage, TagResolver... resolvers) {
-        return mm(BRAND + " <#5F6368>▏</#5F6368> <#E8EAED>" + miniMessage, resolvers);
-    }
-
-    public static Component error(String miniMessage, TagResolver... resolvers) {
-        return mm(BRAND + " <#5F6368>▏</#5F6368> <#FF5C5C>" + miniMessage, resolvers);
     }
 
     public static Component plain(String text, TextColor color) {
@@ -72,8 +61,9 @@ public final class Text {
 
     // ---- out -----------------------------------------------------------------------
 
-    /** A line of chat, to a player or the console. */
+    /** A line of chat, to a player or the console. One with nothing in it is not sent. */
     public static void send(CommandSender to, Component text) {
+        if (text instanceof TextComponent t && t.content().isEmpty() && t.children().isEmpty()) return;
         to.spigot().sendMessage(bungee(text));
     }
 

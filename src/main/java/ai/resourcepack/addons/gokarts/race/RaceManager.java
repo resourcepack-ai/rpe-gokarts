@@ -1,5 +1,6 @@
 package ai.resourcepack.addons.gokarts.race;
 
+import ai.resourcepack.addons.gokarts.config.Messages;
 import ai.resourcepack.addons.gokarts.GoKartsPlugin;
 import ai.resourcepack.addons.gokarts.text.Text;
 import ai.resourcepack.addons.gokarts.track.Track;
@@ -100,7 +101,7 @@ public final class RaceManager {
         byPlayer.put(p.getUniqueId(), race);
         if (!race.join(p)) {
             byPlayer.remove(p.getUniqueId());
-            Text.send(p, Text.error("Your inventory could not be saved, so you were not let in. Tell staff."));
+            Text.send(p, Messages.text("commands.inventory-not-saved"));
             return false;
         }
         return true;
@@ -138,7 +139,7 @@ public final class RaceManager {
             try {
                 r.tick();
             } catch (RuntimeException e) {
-                plugin.getLogger().severe("The race on " + r.track.id() + " failed a tick: " + e);
+                plugin.getLogger().severe(Messages.console("race-failed", "track", r.track.id(), "error", e));
                 e.printStackTrace();
             }
         }

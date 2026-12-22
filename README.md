@@ -161,8 +161,9 @@ it still needs; `disable`, `tp`, `name` and `delete` do what they say.
 
 `plugins/RPEGoKarts/config.yml` has the numbers (laps, cruise and off-road
 speed, every boost, the drift levels, the item odds by place, how fast a rocket
-flies) and every word a player reads, in MiniMessage under `messages:`.
-`/kart reload` re-reads it. Options a newer version adds are written into your
+flies), and `messages.yml` beside it everything the plugin says, in MiniMessage,
+to translate or reword; an update adds its new lines and leaves yours alone.
+`/kart reload` re-reads both. Options a newer version adds are written into your
 existing file on start.
 
 Races start when staff run `/kart start`. Set `race.auto-start: true` and a

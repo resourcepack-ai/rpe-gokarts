@@ -1,5 +1,6 @@
 package ai.resourcepack.addons.gokarts.ui;
 
+import ai.resourcepack.addons.gokarts.config.Messages;
 import ai.resourcepack.addons.gokarts.GoKartsPlugin;
 import ai.resourcepack.addons.gokarts.race.Race;
 import ai.resourcepack.addons.gokarts.race.Records;
@@ -60,13 +61,11 @@ public final class Results {
         dialogs.listRows(p, "all", rows);
         String id = plugin.settings().results;
         if (!dialogs.show(p, id, values)) {
-            plugin.getLogger().warning("Could not open the results dialog " + id + " for " + p.getName()
-                    + ". Is it in RP Engine's content (/rp reload)?");
+            plugin.getLogger().warning(Messages.console("results-not-opened", "dialog", id, "player", p.getName()));
             // Said in chat instead, so a race on an older client still has an ending.
             for (Race.Result r : results) {
-                Text.send(p, Text.mm("<#9AA0A6>" + (r.dnf() ? "-" : r.place()) + ".</#9AA0A6> <#E8EAED>"
-                        + Text.MM.escapeTags(r.name()) + "</#E8EAED> <#FFD23F>"
-                        + (r.dnf() ? m.plain("results-dnf") : Text.raceClock(r.ticks())) + "</#FFD23F>"));
+                Text.send(p, Messages.text("commands.result-line", "place", r.dnf() ? "-" : r.place(), "name", r.name(),
+                        "time", r.dnf() ? m.plain("results-dnf") : Text.raceClock(r.ticks())));
             }
             return false;
         }

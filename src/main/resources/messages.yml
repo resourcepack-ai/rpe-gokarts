@@ -1,0 +1,304 @@
+# Everything Go Karts says, to translate or reword.
+#
+# Change the text in quotes, then run /kart reload.
+#
+#   {name}               A value the plugin fills in. Move it, repeat it or
+#                        leave it out, but keep its spelling.
+#   {count:item|items}   Picks a word by the number: "1 item", "2 items". Three
+#                        words are one, few and many, for Russian and the like.
+#   <red>  <#ff8800>     Colors and formatting (MiniMessage), everywhere but the
+#                        console section.
+#
+# An empty message ("") is not sent to chat at all. Start a line over by
+# deleting it: whatever is missing here is said in English.
+#
+# When an update adds or rewords messages this file gains them, and every line
+# you changed stays as you wrote it. Comments you add are not carried over; the
+# old file is kept as messages.yml.old.
+
+# {prefix} in any message is this.
+prefix: "<bold><gradient:#FF4655:#FFD23F:#5BE37D>GO KARTS</gradient></bold> <#5F6368>▏</#5F6368>"
+
+# ======================================================================
+# WHAT PLAYERS SEE
+# ======================================================================
+players:
+
+  # In chat, and above the hotbar in the lobby
+  joined: "{prefix} <#E8EAED>You're in the lobby for <#FFD23F>{track}</#FFD23F>. {hint}"
+  hint-start: "<#9AA0A6>Run <#FFD23F>/kart start</#FFD23F> whenever you like.</#9AA0A6>"
+  hint-wait: "<#9AA0A6>The race starts once {min} are waiting.</#9AA0A6>"
+  # With race.auto-start off: staff start every race.
+  hint-staff: "<#9AA0A6>The race starts when staff start it.</#9AA0A6>"
+  left: "{prefix} <#E8EAED>You left the race."
+  not-in: "{prefix} <#FF5C5C>You're not in a race."
+  already-in: "{prefix} <#FF5C5C>You're already in a race. <#9AA0A6>/kart leave</#9AA0A6> first."
+  no-track: "{prefix} <#FF5C5C>There's no track ready to race on. An op can build one with <#FFD23F>/kart track generate</#FFD23F>."
+  track-closed: "{prefix} <#FF5C5C>{track} is closed."
+  track-not-ready: "{prefix} <#FF5C5C>{track} isn't ready: it still needs {missing}."
+  race-running: "{prefix} <#FF5C5C>A race is already on at {track}. You'll be in the next one."
+  grid-full: "{prefix} <#9AA0A6>The grid is full this time. You're first in line for the next race."
+  race-closed: "{prefix} <#9AA0A6>{track} was closed, so you're back where you were."
+  full: "{prefix} <#FF5C5C>{track} is full."
+  colour-set: "{prefix} <#E8EAED>You'll drive the <{hex}>{colour}</{hex}> kart if it's free."
+  colour-unknown: "{prefix} <#FF5C5C>No kart is {colour}. Try {list}."
+  lobby-count: "<#E8EAED>{track} <#5F6368>·</#5F6368> <#FFD23F>{n}</#FFD23F> waiting <#5F6368>·</#5F6368> starting in <#FFD23F>{seconds}</#FFD23F>"
+  lobby-wait: "<#E8EAED>{track} <#5F6368>·</#5F6368> <#FFD23F>{n}</#FFD23F> waiting <#5F6368>·</#5F6368> <#9AA0A6>{need}</#9AA0A6>"
+  lobby-need: "waiting for {more} more"
+  lobby-staff: "waiting for staff to start it"
+  lobby-op: "/kart start when you're ready"
+  how-to: "{prefix} <#E8EAED><#FFD23F>W</#FFD23F>/<#FFD23F>S</#FFD23F> to drive, <#FFD23F>A</#FFD23F>/<#FFD23F>D</#FFD23F> to steer, hold <#FFD23F>Space</#FFD23F> in a corner to drift (let go for a boost), <#FFD23F>F</#FFD23F> or a click to use an item, <#FFD23F>Q</#FFD23F> to scrap one you don't want. Off the road or stuck? <#FFD23F>Q</#FFD23F> with empty hands puts you back."
+  rocket-start: "{prefix} <#5BE37D>Rocket start!</#5BE37D>"
+  stalled: "{prefix} <#FF5C5C>Too early - you stalled it.</#FF5C5C>"
+  respawned: "{prefix} <#9AA0A6>Back on the track.</#9AA0A6>"
+  finished: "{prefix} <#E8EAED><#FFD23F>{name}</#FFD23F> finished <#FFD23F>{place}</#FFD23F> in <#FFD23F>{time}</#FFD23F>."
+  winner: "{prefix} <#FFD23F>{name}</#FFD23F> <#E8EAED>wins at <#FFD23F>{track}</#FFD23F> in <#FFD23F>{time}</#FFD23F>!"
+  fastest-lap: "{prefix} <#E8EAED>Fastest lap: <#FFD23F>{name}</#FFD23F>, <#FFD23F>{time}</#FFD23F>."
+  record: "{prefix} <#FFD23F><bold>LAP RECORD!</bold></#FFD23F> <#E8EAED>{name} - <#FFD23F>{time}</#FFD23F>"
+  timeout: "{prefix} <#9AA0A6>Time's up for everybody still out there.</#9AA0A6>"
+  stopped: "{prefix} <#FF5C5C>The race was stopped.</#FF5C5C>"
+  race-abandoned: "{prefix} <#9AA0A6>Everybody racing left, so that race is over. Back to the lobby."
+  hit-banana: "{prefix} <#FFD23F>Banana!</#FFD23F>"
+  hit-decoy: "{prefix} <#FF5C5C>That box was {owner}'s decoy.</#FF5C5C>"
+  hit-orb: "{prefix} <#FF5C5C>{owner}'s bumper orb got you.</#FF5C5C>"
+  hit-drone: "{prefix} <#FF5C5C>{owner}'s storm drone struck.</#FF5C5C>"
+  drone-coming: "{prefix} <#FF5C5C>A storm drone is coming for you!</#FF5C5C> <#9AA0A6>A shockwave horn stops it.</#9AA0A6>"
+  hit-smoke: "{prefix} <#9AA0A6>{owner} threw a smoke bomb.</#9AA0A6>"
+  hit-horn: "{prefix} <#FF5C5C>{owner}'s horn blew you back.</#FF5C5C>"
+  hit-surge: "{prefix} <#FF5C5C>{owner}'s static surge. Your item is gone.</#FF5C5C>"
+  hit-shield: "{prefix} <#FF5C5C>You touched {owner}'s hyper shield.</#FF5C5C>"
+  blocked: "{prefix} <#5BE37D>Your shield took it.</#5BE37D>"
+  no-target: "{prefix} <#9AA0A6>There is nobody ahead of you to send it at. Keep it for later.</#9AA0A6>"
+  hit-rocket: "{prefix} <#FF5C5C>{name} got you with a rocket.</#FF5C5C>"
+  got-rocket: "{prefix} <#5BE37D>Your rocket got {name}.</#5BE37D>"
+  command-blocked: "{prefix} <#FF5C5C>You can't use that during a race. <#9AA0A6>/kart leave</#9AA0A6> to leave."
+  given: "{prefix} <#E8EAED>A <{hex}>{colour}</{hex}> kart. Right-click the ground to park it, then right-click it to get in."
+  given-other: "{prefix} <#E8EAED>Gave {player} a <{hex}>{colour}</{hex}> kart."
+  no-permission: "{prefix} <#FF5C5C>You can't do that."
+  player-only: "{prefix} <#FF5C5C>That's for players."
+  unknown-player: "{prefix} <#FF5C5C>Nobody called {player} is online."
+  reloaded: "{prefix} <#E8EAED>Reloaded config.yml{tracks}."
+  reloaded-tracks: " and tracks.yml"
+  reloaded-not-tracks: " (tracks.yml is in use by a race, and will be read after it)"
+  update: "{prefix} <#E8EAED>Go Karts <white>{latest}</white> is out <#9AA0A6>(you have {running}).</#9AA0A6> "
+  update-link: "<#FFD23F><underlined>Update"
+
+  # A kart driven outside a race: the line above the hotbar.
+  free-speed: "<#E8EAED>{speed}</#E8EAED> <#9AA0A6>km/h</#9AA0A6>"
+  free-drift-1: "  <#4FC3FF>▮</#4FC3FF><#3A3F47>▮▮</#3A3F47>"
+  free-drift-2: "  <#FF9D2E>▮▮</#FF9D2E><#3A3F47>▮</#3A3F47>"
+  free-drift-3: "  <#C86BFF>▮▮▮</#C86BFF>"
+  free-boost: "  <#FFD23F><bold>BOOST</bold></#FFD23F>"
+
+  # The HUD's words. hud-lap is drawn big, so it may use only A-Z, 0-9, ! - ' / : .
+  # and spaces. The banners (GO!, FINAL LAP, FINISH!, WRONG WAY...) are pictures,
+  # drawn by tools/hud_art.py, and are not set here.
+  hud-lap: "LAP"
+  hud-waiting: "Wait for the lights"
+  hud-respawning: "Hold on..."
+  hud-scrapped: "Item scrapped"
+  hud-on-track: "On the road - Q puts you back only off it"
+  hud-best: "Best {time}"
+  # Before a lap is done.
+  hud-best-none: "Best -:--.--"
+  hud-finished-place: "You finished {place}"
+  # The line across the top of the screen when something happens to somebody.
+  feed-rocket: "{shooter} ▸ rocket ▸ {victim}"
+  feed-banana: "{victim} slipped on {owner}'s banana"
+  feed-decoy: "{victim} hit {owner}'s decoy box"
+  feed-orb: "{owner} ▸ bumper orb ▸ {victim}"
+  feed-drone: "{owner} ▸ storm drone ▸ {victim}"
+  feed-smoke: "{owner} smoked out the leaders"
+  feed-horn: "{owner} ▸ horn ▸ {victim}"
+  feed-surge: "{owner} surged the whole field"
+  feed-shield: "{owner}'s shield ▸ {victim}"
+  feed-finish: "{name} finished {place}"
+
+  # {place} in the messages above: 1ST, 2ND, 3RD and every other. The number
+  # decides which, 21ST being like 1ST.
+  place-st: "{place}ST"
+  place-nd: "{place}ND"
+  place-rd: "{place}RD"
+  place-th: "{place}TH"
+
+  # Item names, under the item card.
+  item-none: ""
+  item-roulette: "..."
+  item-banana: "Banana - F to drop, Q to scrap"
+  item-nitro: "Nitro - F to boost, Q to scrap"
+  item-triple-nitro: "Triple Nitro - {left} left - F to boost, Q to scrap"
+  item-rocket: "Rocket - F to fire, Q to scrap"
+  item-banana-bunch: "Banana Bunch - {left} left - F to drop, Q to scrap"
+  item-decoy: "Decoy Box - F to drop, Q to scrap"
+  item-orb: "Bumper Orb - F to roll, Q to scrap"
+  item-drone: "Storm Drone - F to send it at the leader, Q to scrap"
+  item-overdrive: "Overdrive - F as often as you like, Q to scrap"
+  item-shield: "Hyper Shield - F to switch it on, Q to scrap"
+  item-smoke: "Smoke Bomb - F to blind the leaders, Q to scrap"
+  item-horn: "Shockwave Horn - F to blow, Q to scrap"
+  item-surge: "Static Surge - F to zap everybody, Q to scrap"
+
+  # The results screen (dialogs/results.json).
+  results-title: "RACE RESULTS"
+  results-place: "#"
+  results-driver: "Driver"
+  results-time: "Time"
+  results-best: "Best lap"
+  results-dnf: "DNF"
+  results-laps: "{laps} laps"
+  results-record: "Lap record {time} - {name}"
+
+# ======================================================================
+# COMMANDS
+# ======================================================================
+commands:
+
+  # Racing
+  no-track: "{prefix} <#FF5C5C>No track called {track}."
+  inventory-not-saved: "{prefix} <#FF5C5C>Your inventory could not be saved, so you were not let in. Tell staff."
+  no-results: "{prefix} <#FF5C5C>There are no results yet."
+  result-line: "<#9AA0A6>{place}.</#9AA0A6> <#E8EAED>{name}</#E8EAED> <#FFD23F>{time}</#FFD23F>"
+
+  # Starting and stopping. {phase} is one of the phases below
+  nobody-waiting: "{prefix} <#FF5C5C>Nobody is waiting to race. /kart start <track> from in its lobby."
+  cannot-start: "{prefix} <#FF5C5C>That race can't start now ({phase})."
+  phase-waiting: "waiting"
+  phase-starting: "starting"
+  phase-grid: "grid"
+  phase-racing: "racing"
+  phase-results: "results"
+  no-race: "{prefix} <#FF5C5C>No race to stop."
+  stopped: "{prefix} <#E8EAED>Stopped."
+  usage-bots: "{prefix} <#FF5C5C>--withBots takes a number of bots: --withBots=5."
+  bots-need-engine: "{prefix} <#FF5C5C>Bots need RP Engine 0.2.51 or newer. Update it from resourcepack.ai/rp-engine."
+  bot-name: "Bot {number}"
+
+  # /kart item, /kart as, /kart reload
+  usage-item: "{prefix} <#FF5C5C>/kart item <{items}> [player]"
+  not-racing: "{prefix} <#FF5C5C>{player} is not racing right now."
+  no-item: "{prefix} <#FF5C5C>No item called {item}."
+  item-given: "{prefix} <#E8EAED>Gave {player} {item}."
+  usage-as: "{prefix} <#FF5C5C>/kart as <player> <subcommand...>"
+  reload-later: "{prefix} <#FF5C5C>A track is still being built or undone ({tracks}). Reload once it is done."
+
+  # /kart track: finding and making one
+  usage-track: "{prefix} <#FF5C5C>/kart track {subcommand} <id> ..."
+  bad-track-id: "{prefix} <#FF5C5C>A track id is lowercase letters, digits, - and _."
+  track-exists: "{prefix} <#FF5C5C>There is already a track called {track}."
+  track-created: "{prefix} <#E8EAED>Created {track}. Now: setlobby, addgrid (each slot), addcheckpoint (the line first, then round the lap), addbox, enable."
+  no-tracks: "{prefix} <#E8EAED>No tracks yet. <#FFD23F>/kart track generate main</#FFD23F> builds one in a world of its own."
+  track-line: "{prefix} <#E8EAED><#FFD23F>{track}</#FFD23F> <#9AA0A6>{name} - {grid} grid, {gates} gates, {boxes} boxes -</#9AA0A6> {state}"
+  state-open: "<#5BE37D>open</#5BE37D>"
+  state-closed: "<#9AA0A6>closed</#9AA0A6>"
+  state-needs: "<#FF5C5C>needs {missing}</#FF5C5C>"
+  usage-name: "{prefix} <#FF5C5C>/kart track name <id> <name...>"
+  track-named: "{prefix} <#E8EAED>Named {name}."
+  delete-confirm: "{prefix} <#FF5C5C>/kart track delete {track} confirm - this ends its race and forgets the track (the blocks stay)."
+  track-deleted: "{prefix} <#E8EAED>Deleted {track}."
+  nowhere-to-go: "{prefix} <#FF5C5C>{track} has nowhere to go to yet."
+
+  # /kart track: setting one up
+  lobby-set: "{prefix} <#E8EAED>Lobby set."
+  grid-added: "{prefix} <#E8EAED>Grid slot {slot} added, facing the way you face."
+  grid-cleared: "{prefix} <#E8EAED>Grid cleared."
+  line-added: "{prefix} <#E8EAED>Checkpoint {checkpoint} (the start/finish line) added, radius {radius}."
+  checkpoint-added: "{prefix} <#E8EAED>Checkpoint {checkpoint} added, radius {radius}."
+  checkpoints-cleared: "{prefix} <#E8EAED>Checkpoints cleared."
+  bad-radius: "{prefix} <#FF5C5C>A checkpoint's radius is a number of blocks from 1 to 64; {value} is not."
+  box-added: "{prefix} <#E8EAED>Item box {box} added."
+  boxes-cleared: "{prefix} <#E8EAED>Item boxes cleared."
+  laps-set: "{prefix} <#E8EAED>Laps: {laps}."
+  laps-default: "{prefix} <#E8EAED>Laps back to config.yml's."
+  bad-laps: "{prefix} <#FF5C5C>Laps is a whole number from 1 to 50, or 0 for config.yml's; {value} is not."
+  track-enabled: "{prefix} <#E8EAED>{track} is open."
+  track-disabled: "{prefix} <#E8EAED>{track} is closed."
+  track-still-needs: "{prefix} <#FF5C5C>{track} still needs {missing}."
+
+  # What a track still needs, listed in {missing}
+  missing-world: "a loaded world ({world})"
+  missing-lobby: "a lobby (setlobby)"
+  missing-grid: "a grid slot (addgrid)"
+  missing-checkpoints: "at least three checkpoints, the line first (addcheckpoint)"
+
+  # /kart track generate. {theme} is one of the themes below
+  generate-here-confirm: "{prefix} <#E8EAED>This builds the circuit where you stand, its start straight running the way you face, and replaces every block in a box up to about 200 by 230 blocks around it, from fifteen below your feet to fourteen above (<#FFD23F>/kart track undo {track}</#FFD23F> puts them back, though not what chests and signs held). Run <#FFD23F>/kart track generate {track} here confirm [prefab] [name]</#FFD23F> to build it. Without <#FFD23F>here</#FFD23F> it gets a world of its own."
+  no-world: "{prefix} <#FF5C5C>No world called {world} is loaded."
+  prefab-not-read: "{prefix} <#FF5C5C>Could not read the prefab {prefab}: {error}"
+  making-world: "{prefix} <#E8EAED>Making a new {theme} world for it, <#FFD23F>{world}</#FFD23F>..."
+  theme-meadow: "meadow"
+  theme-desert: "desert"
+  theme-frost: "frost"
+  theme-neon: "neon"
+  world-not-made: "{prefix} <#FF5C5C>The server would not make the world {world}."
+  building: "{prefix} <#E8EAED>Building <#FFD23F>{name}</#FFD23F> as {track}..."
+  progress: "{prefix} <#E8EAED><#9AA0A6>{percent}%</#9AA0A6>"
+  built: "{prefix} <#E8EAED><#5BE37D>{track} is built and open.</#5BE37D> <#FFD23F>/kart join {track}</#FFD23F>, then <#FFD23F>/kart start</#FFD23F>. <#9AA0A6>Changed your mind? /kart track undo {track}</#9AA0A6>"
+  track-busy: "{prefix} <#FF5C5C>{track} is still being built or undone. Wait for it to finish."
+
+  # /kart track undo
+  nothing-to-undo: "{prefix} <#FF5C5C>Nothing to undo for {track}: only the last /kart track generate can be taken back."
+  undo-world: "{prefix} <#E8EAED>Undoing {track} deletes the world <#FFD23F>{world}</#FFD23F> and everything in it."
+  undo-blocks: "{prefix} <#E8EAED>Undoing {track} puts back the {count} {count:block|blocks} it replaced in <#FFD23F>{world}</#FFD23F>."
+  undo-forgets: "{prefix} <#E8EAED>{track} is then forgotten."
+  undo-restores: "{prefix} <#E8EAED>{track} then goes back to what it was before."
+  undo-confirm: "{prefix} <#E8EAED>Run <#FFD23F>/kart track undo {track} confirm</#FFD23F> to do it."
+  undo-not-read: "{prefix} <#FF5C5C>Could not read the undo for {track}: {error}"
+  undoing: "{prefix} <#E8EAED>Putting back {count} blocks..."
+  world-not-ours: "{prefix} <#FF5C5C>{world} was not made by Go Karts; not deleting it."
+  world-not-unloaded: "{prefix} <#FF5C5C>The server would not unload {world}. Is it the main world, or still in use?"
+  world-not-deleted: "{prefix} <#FF5C5C>Unloaded {world} but could not delete its folder: {error}"
+  undone-forgotten: "{prefix} <#E8EAED><#5BE37D>Undone.</#5BE37D> {track} is forgotten."
+  undone-restored: "{prefix} <#E8EAED><#5BE37D>Undone.</#5BE37D> {track} is back to what it was before."
+
+  # /kart on its own: only the lines somebody may run
+  help-join: "{prefix} <#E8EAED><#FFD23F>/kart join</#FFD23F> [track] <#9AA0A6>- into the lobby</#9AA0A6>"
+  help-leave: "{prefix} <#E8EAED><#FFD23F>/kart leave</#FFD23F> <#9AA0A6>- out, with your things back</#9AA0A6>"
+  help-colour: "{prefix} <#E8EAED><#FFD23F>/kart colour</#FFD23F> <colour> <#9AA0A6>- the kart you'd like</#9AA0A6>"
+  help-results: "{prefix} <#E8EAED><#FFD23F>/kart results</#FFD23F> <#9AA0A6>- the last race's results</#9AA0A6>"
+  help-start: "{prefix} <#E8EAED><#FFD23F>/kart start</#FFD23F> [track] <#9AA0A6>- start now, alone is fine</#9AA0A6>"
+  help-start-bots: "{prefix} <#E8EAED><#FFD23F>/kart start</#FFD23F> [track] --withBots[=N] <#9AA0A6>- with computer drivers, filling the grid or N of them</#9AA0A6>"
+  help-stop: "{prefix} <#E8EAED><#FFD23F>/kart stop</#FFD23F> [track]"
+  help-give: "{prefix} <#E8EAED><#FFD23F>/kart give</#FFD23F> [colour] [player] <#9AA0A6>- a kart to drive anywhere</#9AA0A6>"
+  help-item: "{prefix} <#E8EAED><#FFD23F>/kart item</#FFD23F> <item> [player] <#9AA0A6>- hand a racer an item</#9AA0A6>"
+  help-track-generate: "{prefix} <#E8EAED><#FFD23F>/kart track generate</#FFD23F> <id> [here confirm] [meadow|desert|frost|neon] [name] <#9AA0A6>- build a circuit, in a new world unless here</#9AA0A6>"
+  help-track-undo: "{prefix} <#E8EAED><#FFD23F>/kart track undo</#FFD23F> <id> confirm <#9AA0A6>- take the last generate back</#9AA0A6>"
+  help-track: "{prefix} <#E8EAED><#FFD23F>/kart track</#FFD23F> list|create|setlobby|addgrid|cleargrid|addcheckpoint|clearcheckpoints|addbox|clearboxes|laps|enable|disable|tp|name|delete"
+  help-reload: "{prefix} <#E8EAED><#FFD23F>/kart reload</#FFD23F>"
+  help-as: "{prefix} <#E8EAED><#FFD23F>/kart as</#FFD23F> <player> <subcommand...>"
+
+# ======================================================================
+# THE CONSOLE
+# Plain text: colors are not read here.
+# ======================================================================
+console:
+
+  tagline: "Go-kart racing: drift, boost, bananas and rockets."
+  engine-missing: "RP Engine isn't here, and every kart is one of its vehicles. Disabling."
+  engine-too-old: "Go Karts needs RP Engine {needed} or newer, and this server has {running}. Update it from https://resourcepack.ai/rp-engine and restart. Disabling."
+  content-installed: "Installed into RP Engine, which reloaded once"
+  content-not-installed: "Could not install the gokarts content: {error}"
+  tracks-ready: "{count} {count:track|tracks}. /kart join, then /kart start"
+  tracks-none: "None yet. /kart track generate main builds one, in a world of its own"
+  strays: "Removed {count} stray item {count:display or bot|displays and bots}."
+  item-missing: "RP Engine has no item {pack}:{item}. Is the gokarts content installed (plugins/RPEngine/content/gokarts) and loaded (/rp reload)?"
+  vfx-not-played: "Could not play the VFX {pack}:{item}: {error}"
+  vfx-not-following: "Could not have a VFX follow a kart: {error}"
+  track-world-gone: "Track {track} lives in its own world, {world}, which is gone."
+  track-world-not-loaded: "Could not load {world}, the world of track {track}."
+  no-offroad-block: "config.yml karts.offroad-blocks: no block called {block}."
+  bots-no-mannequins: "Bots are racing with nobody to see in their seats: this server has no mannequins, which came with Minecraft 1.21.9."
+  snapshot-not-saved: "Could not save {player}'s inventory snapshot: {error}"
+  snapshot-not-read: "Could not read {player}'s saved inventory (kept at {file}.bad): {error}"
+  kart-not-parked: "RP Engine would not park {pack}:{vehicle}. Is the gokarts content loaded (/rp reload)?"
+  race-failed: "The race on {track} failed a tick: {error}"
+  records-not-saved: "Could not save records.yml: {error}"
+  track-built: "Built {name} as track {track}: {blocks} blocks a lap, {branches} {branches:branch|branches}, {gates} gates."
+  track-not-read: "Could not read track {track} in tracks.yml: {error}"
+  tracks-not-saved: "Could not save tracks.yml: {error}"
+  undo-not-saved: "Could not save the undo for track {track}: {error}. /kart track undo will not be able to take it back."
+  results-not-opened: "Could not open the results dialog {dialog} for {player}. Is it in RP Engine's content (/rp reload)?"
+
+  # This file
+  messages:
+    not-read: "Could not read or write messages.yml, so the wording stays as it was: {error}"
+    not-yaml: "messages.yml is not valid YAML, so the wording stays as it was. {error}"
