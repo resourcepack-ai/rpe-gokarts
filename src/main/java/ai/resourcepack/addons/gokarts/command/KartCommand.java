@@ -640,7 +640,8 @@ public final class KartCommand implements TabExecutor {
 
     private static double parse(String s, double fallback) {
         try {
-            return Double.parseDouble(s);
+            double value = Double.parseDouble(s);
+            return Double.isFinite(value) ? value : fallback;
         } catch (NumberFormatException e) {
             return fallback;
         }
