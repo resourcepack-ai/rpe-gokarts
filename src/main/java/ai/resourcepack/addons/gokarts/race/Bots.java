@@ -6,6 +6,7 @@ import ai.resourcepack.engine.api.VehicleInput;
 import ai.resourcepack.engine.api.VehicleState;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.inventory.ItemStack;
@@ -18,6 +19,7 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Consumer;
 
 /**
  * Computer drivers: {@code /kart start --withBots}.
@@ -153,11 +155,26 @@ final class Bots {
         b.summons++;
         b.summonWait = 5;
         try {
-            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command);
+            Bukkit.dispatchCommand(quietly(), command);
         } catch (RuntimeException ignored) {
             // Looked for, and asked again without the skin, like any other failure.
         }
         return null;
+    }
+
+    /**
+     * Somebody to run a command as whose answer nobody is told: the console's
+     * ("Summoned new Bolt") goes to every operator's chat, once a bot. Paper
+     * has such a sender; on Spigot it is the console.
+     */
+    private static CommandSender quietly() {
+        try {
+            Consumer<Object> nobody = said -> { };
+            return (CommandSender) Bukkit.getServer().getClass().getMethod("createCommandSender", Consumer.class)
+                    .invoke(Bukkit.getServer(), nobody);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            return Bukkit.getConsoleSender();
+        }
     }
 
     private static Entity find(Location at, String tag) {
